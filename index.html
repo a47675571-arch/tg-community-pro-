@@ -1,0 +1,959 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>TG Community PRO</title>
+
+<style>
+:root{
+ --bg:#0b1120;
+ --panel:#121e31;
+ --panel2:#192941;
+ --line:#293a54;
+ --text:#edf3ff;
+ --muted:#91a2bc;
+ --blue:#6598ff;
+ --purple:#a58aff;
+ --green:#51d5a0;
+ --orange:#ffb66c;
+ --red:#ff7185;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial, sans-serif;font-size:14px;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.sidebar{
+ position:fixed;left:0;top:0;bottom:0;width:250px;
+ background:#0d1728;border-right:1px solid var(--line);
+ padding:22px 14px;overflow:auto;z-index:10;
+}
+.logo{display:flex;align-items:center;gap:12px;padding:8px 10px 28px}
+.logo-icon{
+ width:43px;height:43px;border-radius:13px;
+ background:linear-gradient(135deg,#548dff,#9d77ff);
+ display:grid;place-items:center;font-weight:bold;font-size:17px
+}
+.logo strong{display:block;font-size:15px}
+.logo small{color:var(--muted)}
+.group-title{
+ color:#647995;font-size:10px;font-weight:bold;
+ letter-spacing:1.5px;padding:12px
+}
+.nav{display:grid;gap:5px}
+.nav button{
+ border:0;background:transparent;color:#9cacc3;
+ padding:12px;border-radius:10px;text-align:left;
+ display:flex;gap:12px;align-items:center;width:100%;
+}
+.nav button:hover,.nav button.active{
+ background:#1b2c47;color:white;
+}
+.nav button.active{box-shadow:inset 3px 0 var(--blue)}
+.sidebar-bottom{
+ position:sticky;bottom:0;margin-top:30px;padding:15px 8px;
+ border-top:1px solid var(--line);font-size:11px;color:var(--muted);
+ background:#0d1728;
+}
+.main{margin-left:250px}
+.topbar{
+ height:68px;position:sticky;top:0;z-index:5;
+ background:#0b1120ed;backdrop-filter:blur(12px);
+ border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 30px;
+}
+.topbar strong{font-size:13px}
+.topbar small{color:var(--muted)}
+.content{max-width:1450px;margin:auto;padding:30px}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:30px;margin:5px 0 8px}
+h2{font-size:18px;margin:0 0 16px}
+h3{font-size:14px}
+p{line-height:1.6}
+.muted{color:var(--muted)}
+.eyebrow{
+ color:#8eb2ff;font-size:10px;font-weight:bold;
+ letter-spacing:1.5px;
+}
+.hero{
+ padding:35px;border-radius:20px;
+ background:radial-gradient(circle at 85% 30%,#465ebc66,transparent 35%),
+ linear-gradient(120deg,#1b3153,#18233f);
+ border:1px solid #354d73;margin-bottom:20px;
+}
+.hero h1{font-size:38px;line-height:1.15}
+.hero p{color:#b4c5df;max-width:600px}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(4,1fr);margin:18px 0}
+.stat,.card,.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:15px;padding:18px;
+}
+.stat small{display:block;color:var(--muted)}
+.stat strong{font-size:25px;display:block;margin-top:5px}
+.cards{grid-template-columns:repeat(3,1fr)}
+.quick{grid-template-columns:repeat(4,1fr)}
+.quick button{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:13px;padding:18px;color:white;text-align:left;
+}
+.quick button:hover{border-color:var(--blue)}
+.btn{
+ padding:10px 15px;border:0;border-radius:9px;
+ background:var(--blue);color:white;font-weight:bold;
+}
+.btn.secondary{background:#263b5c}
+.btn.green{background:#176c51}
+.btn.red{background:#783443}
+.btn.orange{background:#80552b}
+.btn.small{padding:7px 10px;font-size:11px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+input,textarea,select{
+ width:100%;padding:11px;background:#0d192b;
+ border:1px solid var(--line);border-radius:9px;
+ color:white;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+label{display:block;color:#aabbd2;font-size:11px}
+label input,label textarea,label select{margin-top:7px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+.form-actions{margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th{font-size:10px;color:#91a6c4;text-transform:uppercase}
+td{font-size:12px;color:#d4deed}
+.table-wrap{overflow:auto}
+.badge{
+ display:inline-block;padding:4px 8px;border-radius:6px;
+ font-size:10px;font-weight:bold;background:#273a59;color:#a9c5ff;
+}
+.badge.green{background:#174638;color:#75e4b6}
+.badge.red{background:#512d3a;color:#ff9eae}
+.badge.orange{background:#563d26;color:#ffd092}
+.badge.purple{background:#3d315e;color:#c5b2ff}
+.notice{
+ background:#172a43;border:1px solid #344d70;
+ border-radius:12px;padding:15px;margin-top:15px;
+ color:#afc3df;font-size:12px;
+}
+.item{
+ padding:14px;background:#17263d;border:1px solid var(--line);
+ border-radius:11px;margin:9px 0;
+}
+.item p{font-size:12px;color:var(--muted)}
+.item strong{font-size:13px}
+.list{display:grid;gap:8px}
+.rule{
+ display:flex;gap:12px;padding:14px;
+ border:1px solid var(--line);border-radius:12px;
+ background:var(--panel);margin-bottom:9px;
+}
+.number{
+ width:30px;height:30px;flex:none;border-radius:9px;
+ display:grid;place-items:center;background:#263d63;color:#a9c6ff;
+ font-weight:bold;
+}
+.hidden{display:none!important}
+.footer{
+ border-top:1px solid var(--line);margin-top:35px;
+ padding:20px 0;color:var(--muted);font-size:11px;
+}
+.menu-mobile{display:none}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+.modal{
+ position:fixed;inset:0;background:#000a;z-index:30;
+ display:none;align-items:center;justify-content:center;padding:15px;
+}
+.modal.open{display:flex}
+.modal-content{
+ width:100%;max-width:550px;max-height:90vh;overflow:auto;
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:16px;padding:22px;
+}
+.modal-header{display:flex;justify-content:space-between;margin-bottom:20px}
+.close{background:none;border:0;color:white;font-size:24px}
+.toast{
+ position:fixed;bottom:20px;right:20px;z-index:50;
+ background:#174c3b;border:1px solid #38866b;color:#b1ffda;
+ padding:13px 18px;border-radius:10px;display:none;
+}
+.toast.show{display:block}
+@media(max-width:1000px){
+ .stats{grid-template-columns:1fr 1fr}
+ .cards{grid-template-columns:1fr 1fr}
+ .quick{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+ .sidebar{transform:translateX(-100%);transition:.2s}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0}
+ .menu-mobile{display:block}
+ .topbar{padding:0 14px}
+ .content{padding:17px 12px}
+ .hero{padding:23px}
+ .hero h1{font-size:29px}
+ .cards,.quick{grid-template-columns:1fr}
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ h1{font-size:25px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+ <div class="logo">
+  <div class="logo-icon">TG</div>
+  <div><strong>TG Community</strong><small>PRO Management</small></div>
+ </div>
+
+ <div class="group-title">ОСНОВНОЕ</div>
+ <nav class="nav">
+  <button class="active" data-page="home">⌂ Главная</button>
+  <button data-page="members">♙ Участники</button>
+  <button data-page="staff">♜ Команда</button>
+  <button data-page="rules">☷ Правила</button>
+  <button data-page="penalties">⚖ Наказания</button>
+  <button data-page="history">◷ История нарушений</button>
+ </nav>
+
+ <div class="group-title">ОБРАЩЕНИЯ</div>
+ <nav class="nav">
+  <button data-page="appeals">↗ Апелляции</button>
+  <button data-page="applications">✎ Заявки в команду</button>
+  <button data-page="faq">? Помощь и FAQ</button>
+ </nav>
+
+ <div class="group-title">АДМИНИСТРИРОВАНИЕ</div>
+ <nav class="nav">
+  <button data-page="dashboard">▦ Панель управления</button>
+  <button data-page="logs">▤ Журнал действий</button>
+  <button data-page="settings">⚙ Настройки</button>
+ </nav>
+
+ <div class="sidebar-bottom">
+  <span style="color:#51d5a0">●</span> TG Community PRO · Локальная версия
+ </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div class="row">
+  <button class="btn secondary menu-mobile" id="menu">☰</button>
+  <strong id="currentTitle">Главная</strong>
+ </div>
+ <div class="row">
+  <small id="clock"></small>
+  <span class="badge green">Система активна</span>
+ </div>
+</header>
+
+<div class="content">
+
+<!-- ГЛАВНАЯ -->
+<section class="page active" id="home">
+ <div class="hero">
+  <div class="eyebrow">ЦЕНТР УПРАВЛЕНИЯ СООБЩЕСТВОМ</div>
+  <h1>TG Community<br>Management PRO</h1>
+  <p>Единая система управления участниками, модераторами, наказаниями, апелляциями и заявками.</p>
+  <div class="row">
+   <button class="btn" onclick="showPage('members')">Участники →</button>
+   <button class="btn secondary" onclick="showPage('penalties')">Наказания</button>
+  </div>
+ </div>
+
+ <div class="grid stats">
+  <div class="stat"><small>Участники</small><strong id="statMembers">0</strong></div>
+  <div class="stat"><small>Выданные наказания</small><strong id="statPunishments">0</strong></div>
+  <div class="stat"><small>Апелляции</small><strong id="statAppeals">0</strong></div>
+  <div class="stat"><small>Заявки в команду</small><strong id="statApplications">0</strong></div>
+ </div>
+
+ <h2>Быстрые действия</h2>
+ <div class="grid quick">
+  <button onclick="openModal('punishmentModal')">⚖<br><br><b>Выдать наказание</b></button>
+  <button onclick="openModal('memberModal')">♙<br><br><b>Добавить участника</b></button>
+  <button onclick="showPage('appeals')">↗<br><br><b>Проверить апелляции</b></button>
+  <button onclick="showPage('applications')">✎<br><br><b>Заявки кандидатов</b></button>
+ </div>
+
+ <div class="notice">
+  <b>Информация:</b> все данные этой версии сохраняются локально в браузере.
+  Для совместной работы нескольких администраторов подключите серверную базу.
+ </div>
+
+ <div class="panel" style="margin-top:18px">
+  <h2>Последние действия</h2>
+  <div id="recentLogs" class="list"></div>
+ </div>
+</section>
+
+<!-- УЧАСТНИКИ -->
+<section class="page" id="members">
+ <div class="row between">
+  <div><div class="eyebrow">УПРАВЛЕНИЕ</div><h1>Участники</h1></div>
+  <button class="btn" onclick="openModal('memberModal')">+ Добавить</button>
+ </div>
+ <div class="panel">
+  <input id="memberSearch" placeholder="Поиск по нику или ID..." oninput="renderMembers()">
+  <div class="table-wrap" style="margin-top:15px">
+   <table>
+    <thead><tr><th>Участник</th><th>ID</th><th>Варны</th><th>Статус</th><th>Действия</th></tr></thead>
+    <tbody id="membersTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- КОМАНДА -->
+<section class="page" id="staff">
+ <div class="row between">
+  <div><div class="eyebrow">СОТРУДНИКИ</div><h1>Команда проекта</h1></div>
+  <button class="btn" onclick="openModal('staffModal')">+ Добавить сотрудника</button>
+ </div>
+ <div class="grid cards">
+  <div class="card"><span class="badge purple">OWNER</span><h3>Владелец</h3><p class="muted">Полное управление проектом, настройками и назначением ролей.</p></div>
+  <div class="card"><span class="badge red">ADMIN</span><h3>Администратор</h3><p class="muted">Управление командой, апелляциями и сложными нарушениями.</p></div>
+  <div class="card"><span class="badge orange">VICE ADMIN</span><h3>Вице-администратор</h3><p class="muted">Контроль модераторов и проверка спорных решений.</p></div>
+  <div class="card"><span class="badge">MODERATOR</span><h3>Модератор</h3><p class="muted">Контроль общения и применение стандартных мер.</p></div>
+ </div>
+ <div class="panel" style="margin-top:15px">
+  <h2>Список сотрудников</h2>
+  <div id="staffList"></div>
+ </div>
+</section>
+
+<!-- ПРАВИЛА -->
+<section class="page" id="rules">
+ <div class="row between">
+  <div><div class="eyebrow">РЕГЛАМЕНТ</div><h1>Правила сообщества</h1></div>
+  <button class="btn" onclick="openModal('ruleModal')">+ Добавить правило</button>
+ </div>
+ <div id="rulesList"></div>
+ <div class="notice">Правила обязательны для всех участников и сотрудников проекта.</div>
+</section>
+
+<!-- НАКАЗАНИЯ -->
+<section class="page" id="penalties">
+ <div class="row between">
+  <div><div class="eyebrow">СИСТЕМА НАКАЗАНИЙ</div><h1>Наказания</h1></div>
+  <button class="btn" onclick="openModal('punishmentModal')">+ Выдать наказание</button>
+ </div>
+ <div class="grid cards">
+  <div class="card"><span class="badge orange">WARN</span><h3>Предупреждение</h3><strong>30 дней</strong><p class="muted">Фиксация нарушения.</p></div>
+  <div class="card"><span class="badge">MUTE</span><h3>Мут</h3><strong>10 минут – 3 дня</strong><p class="muted">Ограничение общения.</p></div>
+  <div class="card"><span class="badge red">BAN</span><h3>Бан</h3><strong>1 день – навсегда</strong><p class="muted">Блокировка доступа.</p></div>
+ </div>
+ <div class="panel" style="margin-top:15px">
+  <h2>Таблица сроков</h2>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Нарушение</th><th>Первый раз</th><th>Повторно</th><th>Тяжёлый случай</th></tr></thead>
+    <tbody id="penaltyStandards"></tbody>
+   </table>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>История наказаний</h2>
+  <div id="punishmentList"></div>
+ </div>
+</section>
+
+<!-- ИСТОРИЯ -->
+<section class="page" id="history">
+ <h1>История нарушений</h1>
+ <p class="muted">Все зарегистрированные наказания и причины.</p>
+ <div class="panel">
+  <div class="table-wrap">
+   <table><thead><tr><th>Дата</th><th>Участник</th><th>Мера</th><th>Причина</th><th>Срок</th></tr></thead>
+   <tbody id="historyTable"></tbody></table>
+  </div>
+ </div>
+</section>
+
+<!-- АПЕЛЛЯЦИИ -->
+<section class="page" id="appeals">
+ <div class="row between">
+  <div><div class="eyebrow">ОБРАЩЕНИЯ</div><h1>Апелляции</h1></div>
+  <button class="btn" onclick="openModal('appealModal')">+ Создать апелляцию</button>
+ </div>
+ <div class="notice">Стандартный срок рассмотрения — до 72 часов. Сложные случаи — до 7 дней.</div>
+ <div class="panel" style="margin-top:15px">
+  <h2>Все обращения</h2>
+  <div id="appealList"></div>
+ </div>
+</section>
+
+<!-- ЗАЯВКИ -->
+<section class="page" id="applications">
+ <div class="row between">
+  <div><div class="eyebrow">НАБОР СОТРУДНИКОВ</div><h1>Заявки в команду</h1></div>
+  <button class="btn" onclick="openModal('applicationModal')">+ Новая заявка</button>
+ </div>
+ <div class="panel">
+  <h2>Кандидаты</h2>
+  <div id="applicationList"></div>
+ </div>
+ <div class="panel">
+  <h2>Если кандидату отказали</h2>
+  <ol class="muted">
+   <li>Сообщить кандидату причину отказа.</li>
+   <li>Предоставить рекомендации по улучшению.</li>
+   <li>При необходимости разрешить повторную заявку через 30 дней.</li>
+   <li>Не допускать оскорблений и унижения кандидата.</li>
+  </ol>
+ </div>
+</section>
+
+<!-- FAQ -->
+<section class="page" id="faq">
+ <h1>Помощь и FAQ</h1>
+ <div id="faqList"></div>
+</section>
+
+<!-- ПАНЕЛЬ -->
+<section class="page" id="dashboard">
+ <div class="eyebrow">АНАЛИТИКА</div>
+ <h1>Панель управления</h1>
+ <div class="grid stats">
+  <div class="stat"><small>Всего участников</small><strong id="dMembers">0</strong></div>
+  <div class="stat"><small>Всего наказаний</small><strong id="dPunishments">0</strong></div>
+  <div class="stat"><small>Открытые апелляции</small><strong id="dAppeals">0</strong></div>
+  <div class="stat"><small>Новые заявки</small><strong id="dApplications">0</strong></div>
+ </div>
+ <div class="panel">
+  <h2>Экспорт и резервное копирование</h2>
+  <div class="row">
+   <button class="btn" onclick="exportData()">Скачать резервную копию JSON</button>
+   <button class="btn secondary" onclick="document.getElementById('importFile').click()">Импортировать JSON</button>
+   <input type="file" id="importFile" accept=".json" hidden onchange="importData(event)">
+  </div>
+  <p class="muted">Рекомендуется регулярно сохранять резервную копию.</p>
+ </div>
+</section>
+
+<!-- ЖУРНАЛ -->
+<section class="page" id="logs">
+ <h1>Журнал действий</h1>
+ <div class="panel">
+  <div class="row between"><h2>История системы</h2><button class="btn secondary small" onclick="renderLogs()">Обновить</button></div>
+  <div id="logsList"></div>
+ </div>
+</section>
+
+<!-- НАСТРОЙКИ -->
+<section class="page" id="settings">
+ <h1>Настройки</h1>
+ <div class="panel">
+  <h2>Название сообщества</h2>
+  <label>Название<input id="communityName" value="TG Community"></label>
+  <button class="btn" style="margin-top:12px" onclick="saveSettings()">Сохранить</button>
+ </div>
+ <div class="panel">
+  <h2>Управление данными</h2>
+  <button class="btn secondary" onclick="exportData()">Экспортировать все данные</button>
+  <button class="btn red" onclick="resetData()">Сбросить все данные</button>
+  <p class="muted">Сброс необратим. Перед этим скачайте резервную копию.</p>
+ </div>
+ <div class="notice">
+  В этой версии нет настоящей системы входа и разграничения прав.
+  Не используйте её для хранения конфиденциальной информации.
+ </div>
+</section>
+
+<footer class="footer">TG Community PRO · Система управления сообществом</footer>
+</div>
+</main>
+</div>
+
+<!-- МОДАЛЬНЫЕ ОКНА -->
+
+<div class="modal" id="memberModal">
+<div class="modal-content">
+<div class="modal-header"><h2>Добавить участника</h2><button class="close" onclick="closeModal('memberModal')">×</button></div>
+<form id="memberForm">
+<div class="form-grid">
+<label>Telegram-ник<input name="username" required placeholder="@username"></label>
+<label>Telegram ID<input name="telegramId" placeholder="ID участника"></label>
+<label class="full">Комментарий<input name="note" placeholder="Дополнительная информация"></label>
+</div>
+<div class="form-actions"><button class="btn">Добавить</button></div>
+</form>
+</div>
+</div>
+
+<div class="modal" id="staffModal">
+<div class="modal-content">
+<div class="modal-header"><h2>Добавить сотрудника</h2><button class="close" onclick="closeModal('staffModal')">×</button></div>
+<form id="staffForm">
+<div class="form-grid">
+<label>Ник<input name="username" required placeholder="@username"></label>
+<label>Должность<select name="role"><option>Модератор</option><option>Вице-администратор</option><option>Администратор</option></select></label>
+<label class="full">Примечание<input name="note"></label>
+</div>
+<div class="form-actions"><button class="btn">Добавить сотрудника</button></div>
+</form>
+</div>
+</div>
+
+<div class="modal" id="punishmentModal">
+<div class="modal-content">
+<div class="modal-header"><h2>Выдать наказание</h2><button class="close" onclick="closeModal('punishmentModal')">×</button></div>
+<form id="punishmentForm">
+<div class="form-grid">
+<label>Участник *<input name="username" required placeholder="@username"></label>
+<label>Тип наказания<select name="type"><option>Варн</option><option>Мут</option><option>Бан</option></select></label>
+<label>Срок<select name="duration"><option>10 минут</option><option>30 минут</option><option>1 час</option><option>3 часа</option><option>6 часов</option><option>12 часов</option><option>1 день</option><option>3 дня</option><option>7 дней</option><option>14 дней</option><option>30 дней</option><option>Навсегда</option></select></label>
+<label>Причина<select name="reason"><option>Спам</option><option>Флуд</option><option>Оскорбления</option><option>Реклама</option><option>Провокация</option><option>Угрозы</option><option>Обход наказания</option><option>Другое</option></select></label>
+<label class="full">Подробности<textarea name="details" rows="3"></textarea></label>
+<label class="full">Сотрудник<input name="staff" placeholder="@ник сотрудника"></label>
+</div>
+<div class="form-actions"><button class="btn">Зарегистрировать наказание</button></div>
+</form>
+</div>
+</div>
+
+<div class="modal" id="appealModal">
+<div class="modal-content">
+<div class="modal-header"><h2>Новая апелляция</h2><button class="close" onclick="closeModal('appealModal')">×</button></div>
+<form id="appealForm">
+<div class="form-grid">
+<label>Ник участника<input name="username" required></label>
+<label>Наказание<select name="punishment"><option>Варн</option><option>Мут</option><option>Бан</option></select></label>
+<label class="full">Причина обращения<textarea name="reason" required rows="4"></textarea></label>
+<label class="full">Доказательства / ссылка<input name="evidence"></label>
+</div>
+<div class="form-actions"><button class="btn">Отправить</button></div>
+</form>
+</div>
+</div>
+
+<div class="modal" id="applicationModal">
+<div class="modal-content">
+<div class="modal-header"><h2>Заявка в команду</h2><button class="close" onclick="closeModal('applicationModal')">×</button></div>
+<form id="applicationForm">
+<div class="form-grid">
+<label>Ник<input name="username" required></label>
+<label>Должность<select name="role"><option>Модератор</option><option>Вице-администратор</option><option>Администратор</option></select></label>
+<label class="full">Опыт<textarea name="experience" rows="2"></textarea></label>
+<label class="full">Почему хотите вступить?<textarea name="motivation" required rows="3"></textarea></label>
+<label class="full">Сколько времени готовы уделять?<input name="time" required></label>
+</div>
+<div class="form-actions"><button class="btn">Отправить заявку</button></div>
+</form>
+</div>
+</div>
+
+<div class="modal" id="ruleModal">
+<div class="modal-content">
+<div class="modal-header"><h2>Добавить правило</h2><button class="close" onclick="closeModal('ruleModal')">×</button></div>
+<form id="ruleForm">
+<label>Название<input name="title" required></label>
+<label style="margin-top:12px">Описание<textarea name="description" rows="4" required></textarea></label>
+<div class="form-actions"><button class="btn">Сохранить правило</button></div>
+</form>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ХРАНИЛИЩЕ */
+
+const KEY="TG_COMMUNITY_PRO_DATA_V2";
+
+const defaults={
+ members:[],
+ staff:[],
+ punishments:[],
+ appeals:[],
+ applications:[],
+ rules:[
+  ["Уважение","Запрещены оскорбления, травля и унижение участников."],
+  ["Спам","Запрещены массовые повторяющиеся сообщения."],
+  ["Флуд","Не засоряйте чат большим количеством сообщений."],
+  ["Реклама","Реклама разрешена только с согласия администрации."],
+  ["Мошенничество","Запрещены обман, фишинг и вредоносные ссылки."],
+  ["Конфиденциальность","Запрещена публикация чужих личных данных без согласия."],
+  ["Угрозы","Запрещены угрозы и запугивание участников."],
+  ["Обход наказаний","Запрещено обходить мут или бан через другие аккаунты."],
+  ["Выдача себя за сотрудника","Запрещено притворяться модератором или администратором."],
+  ["Подделка доказательств","Запрещено подделывать скриншоты и материалы."]
+ ],
+ logs:[]
+};
+
+let db=loadData();
+
+function loadData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY));
+  return saved?{...structuredClone(defaults),...saved}:structuredClone(defaults);
+ }catch(e){return structuredClone(defaults)}
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ updateStats();
+}
+function log(action){
+ db.logs.unshift({
+  action,
+  date:new Date().toLocaleString("ru-RU")
+ });
+ db.logs=db.logs.slice(0,300);
+ save();
+ renderLogs();
+}
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2500);
+}
+
+/* НАВИГАЦИЯ */
+
+const titles={
+ home:"Главная",members:"Участники",staff:"Команда",
+ rules:"Правила",penalties:"Наказания",history:"История нарушений",
+ appeals:"Апелляции",applications:"Заявки в команду",
+ faq:"Помощь и FAQ",dashboard:"Панель управления",
+ logs:"Журнал действий",settings:"Настройки"
+};
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(name).classList.add("active");
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ document.getElementById("currentTitle").textContent=titles[name]||name;
+ document.getElementById("sidebar").classList.remove("open");
+ renderAll();
+}
+document.querySelectorAll("[data-page]").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+document.getElementById("menu").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
+
+/* МОДАЛЬНЫЕ ОКНА */
+
+function openModal(id){document.getElementById(id).classList.add("open")}
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+document.querySelectorAll(".modal").forEach(m=>{
+ m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});
+});
+
+/* ФОРМЫ */
+
+function formData(form){
+ return Object.fromEntries(new FormData(form).entries());
+}
+function handleForm(id,callback){
+ document.getElementById(id).addEventListener("submit",e=>{
+  e.preventDefault();
+  const form=e.target;
+  const data=formData(form);
+  callback(data);
+  form.reset();
+  closeModal(form.closest(".modal").id);
+  save();
+  renderAll();
+ });
+}
+
+/* УЧАСТНИКИ */
+
+handleForm("memberForm",data=>{
+ db.members.push({
+  ...data,id:Date.now(),warns:0,status:"Активен",
+  created:new Date().toLocaleDateString("ru-RU")
+ });
+ log("Добавлен участник "+data.username);
+ toast("Участник добавлен");
+});
+
+function renderMembers(){
+ const q=(document.getElementById("memberSearch")?.value||"").toLowerCase();
+ const list=db.members.filter(m=>(m.username+" "+m.telegramId).toLowerCase().includes(q));
+ document.getElementById("membersTable").innerHTML=list.map(m=>`
+ <tr>
+ <td>${escapeHTML(m.username)}</td>
+ <td>${escapeHTML(m.telegramId||"—")}</td>
+ <td>${m.warns}</td>
+ <td><span class="badge ${m.status==="Заблокирован"?"red":"green"}">${escapeHTML(m.status)}</span></td>
+ <td><button class="btn small secondary" onclick="memberDetails(${m.id})">Подробнее</button>
+ <button class="btn small red" onclick="deleteMember(${m.id})">Удалить</button></td>
+ </tr>`).join("")||`<tr><td colspan="5" class="empty">Участники не найдены</td></tr>`;
+}
+function memberDetails(id){
+ const m=db.members.find(x=>x.id===id);
+ if(!m)return;
+ alert("Участник: "+m.username+"\nID: "+m.telegramId+"\nВарны: "+m.warns+"\nСтатус: "+m.status);
+}
+function deleteMember(id){
+ if(!confirm("Удалить участника из локальной базы?"))return;
+ db.members=db.members.filter(x=>x.id!==id);
+ log("Удалён участник");
+ save();renderMembers();
+}
+
+/* СОТРУДНИКИ */
+
+handleForm("staffForm",data=>{
+ db.staff.push({...data,id:Date.now(),active:true});
+ log("Добавлен сотрудник "+data.username+" — "+data.role);
+ toast("Сотрудник добавлен");
+});
+function renderStaff(){
+ document.getElementById("staffList").innerHTML=db.staff.map(s=>`
+ <div class="item row between">
+ <div><strong>${escapeHTML(s.username)}</strong><p>${escapeHTML(s.role)} · ${s.active?"Активен":"Неактивен"}</p></div>
+ <div class="row">
+ <button class="btn small secondary" onclick="toggleStaff(${s.id})">${s.active?"Отключить":"Включить"}</button>
+ <button class="btn small red" onclick="deleteStaff(${s.id})">Удалить</button>
+ </div></div>`).join("")||'<div class="empty">Сотрудников пока нет</div>';
+}
+function toggleStaff(id){
+ const s=db.staff.find(x=>x.id===id);if(!s)return;
+ s.active=!s.active;log("Изменён статус сотрудника "+s.username);save();renderStaff();
+}
+function deleteStaff(id){
+ if(!confirm("Удалить сотрудника?"))return;
+ db.staff=db.staff.filter(x=>x.id!==id);log("Удалён сотрудник");save();renderStaff();
+}
+
+/* ПРАВИЛА */
+
+function renderRules(){
+ document.getElementById("rulesList").innerHTML=db.rules.map((r,i)=>`
+ <div class="rule">
+ <div class="number">${i+1}</div>
+ <div style="flex:1"><strong>${escapeHTML(r[0])}</strong><p class="muted">${escapeHTML(r[1])}</p></div>
+ <button class="btn small red" onclick="deleteRule(${i})">Удалить</button>
+ </div>`).join("");
+}
+handleForm("ruleForm",data=>{
+ db.rules.push([data.title,data.description]);
+ log("Добавлено правило "+data.title);
+ toast("Правило добавлено");
+});
+function deleteRule(i){
+ if(!confirm("Удалить это правило?"))return;
+ db.rules.splice(i,1);log("Удалено правило");save();renderRules();
+}
+
+/* НАКАЗАНИЯ */
+
+const standards=[
+ ["Спам","Варн","Мут 10–30 минут","Мут 1–6 часов"],
+ ["Флуд","Предупреждение","Мут 15–60 минут","Мут до 12 часов"],
+ ["Оскорбления","Мут 1–6 часов","Мут 1–3 дня","Бан от 3 дней"],
+ ["Реклама","Предупреждение","Мут 1–6 часов","Бан от 1 дня"],
+ ["Угрозы","Бан от 1 дня","Бан 7–30 дней","Постоянный бан"],
+ ["Обход наказания","Бан 1–7 дней","Бан 14–30 дней","Постоянный бан"],
+ ["Мошенничество","Бан от 3 дней","Бан 7–30 дней","Постоянный бан"],
+ ["Публикация личных данных","Бан от 7 дней","Бан 30 дней","Постоянный бан"]
+];
+
+document.getElementById("penaltyStandards").innerHTML=standards.map(r=>`
+<tr>${r.map(c=>`<td>${escapeHTML(c)}</td>`).join("")}</tr>`).join("");
+
+handleForm("punishmentForm",data=>{
+ const record={...data,id:Date.now(),date:new Date().toLocaleString("ru-RU")};
+ db.punishments.unshift(record);
+ const member=db.members.find(m=>m.username.toLowerCase()===data.username.toLowerCase());
+ if(member){
+  if(data.type==="Варн")member.warns++;
+  if(data.type==="Бан")member.status="Заблокирован";
+ }
+ log("Наказание "+data.type+" выдано "+data.username);
+ toast("Наказание зарегистрировано");
+});
+
+function renderPunishments(){
+ const html=db.punishments.map(p=>`
+ <div class="item">
+ <div class="row between">
+ <strong>${escapeHTML(p.username)} · ${escapeHTML(p.type)}</strong>
+ <span class="badge ${p.type==="Бан"?"red":p.type==="Мут"?"purple":"orange"}">${escapeHTML(p.duration)}</span>
+ </div>
+ <p>${escapeHTML(p.reason)} · ${escapeHTML(p.date)}</p>
+ <p>${escapeHTML(p.details||"")}</p>
+ <button class="btn small secondary" onclick="deletePunishment(${p.id})">Удалить запись</button>
+ </div>`).join("")||'<div class="empty">Наказаний пока нет</div>';
+ document.getElementById("punishmentList").innerHTML=html;
+
+ document.getElementById("historyTable").innerHTML=db.punishments.map(p=>`
+ <tr><td>${escapeHTML(p.date)}</td><td>${escapeHTML(p.username)}</td>
+ <td>${escapeHTML(p.type)}</td><td>${escapeHTML(p.reason)}</td>
+ <td>${escapeHTML(p.duration)}</td></tr>`).join("")||'<tr><td colspan="5">История пуста</td></tr>';
+}
+function deletePunishment(id){
+ if(!confirm("Удалить запись о наказании?"))return;
+ db.punishments=db.punishments.filter(p=>p.id!==id);
+ log("Удалена запись о наказании");save();renderPunishments();
+}
+
+/* АПЕЛЛЯЦИИ */
+
+handleForm("appealForm",data=>{
+ db.appeals.unshift({...data,id:Date.now(),status:"Новая",date:new Date().toLocaleString("ru-RU")});
+ log("Получена апелляция от "+data.username);
+ toast("Апелляция зарегистрирована");
+});
+function renderAppeals(){
+ document.getElementById("appealList").innerHTML=db.appeals.map(a=>`
+ <div class="item">
+ <div class="row between">
+ <strong>${escapeHTML(a.username)}</strong>
+ <span class="badge ${a.status==="Одобрена"?"green":a.status==="Отклонена"?"red":"orange"}">${escapeHTML(a.status)}</span>
+ </div>
+ <p>Наказание: ${escapeHTML(a.punishment)} · ${escapeHTML(a.date)}</p>
+ <p>${escapeHTML(a.reason)}</p>
+ <p>Доказательства: ${escapeHTML(a.evidence||"Не приложены")}</p>
+ <div class="row">
+ <button class="btn small green" onclick="setAppeal(${a.id},'Одобрена')">Одобрить</button>
+ <button class="btn small red" onclick="setAppeal(${a.id},'Отклонена')">Отказать</button>
+ <button class="btn small secondary" onclick="setAppeal(${a.id},'На рассмотрении')">На проверку</button>
+ </div>
+ </div>`).join("")||'<div class="empty">Апелляций нет</div>';
+}
+function setAppeal(id,status){
+ const a=db.appeals.find(x=>x.id===id);if(!a)return;
+ a.status=status;log("Апелляция "+a.username+": "+status);save();renderAppeals();
+}
+
+/* ЗАЯВКИ */
+
+handleForm("applicationForm",data=>{
+ db.applications.unshift({...data,id:Date.now(),status:"Новая",date:new Date().toLocaleString("ru-RU")});
+ log("Новая заявка от "+data.username);
+ toast("Заявка получена");
+});
+function renderApplications(){
+ document.getElementById("applicationList").innerHTML=db.applications.map(a=>`
+ <div class="item">
+ <div class="row between">
+ <strong>${escapeHTML(a.username)} · ${escapeHTML(a.role)}</strong>
+ <span class="badge">${escapeHTML(a.status)}</span>
+ </div>
+ <p>Опыт: ${escapeHTML(a.experience||"Не указан")}</p>
+ <p>Мотивация: ${escapeHTML(a.motivation)}</p>
+ <p>Время: ${escapeHTML(a.time)}</p>
+ <div class="row">
+ <button class="btn small green" onclick="setApplication(${a.id},'Одобрена')">Принять</button>
+ <button class="btn small red" onclick="setApplication(${a.id},'Отказана')">Отказать</button>
+ <button class="btn small secondary" onclick="setApplication(${a.id},'Собеседование')">Собеседование</button>
+ </div>
+ </div>`).join("")||'<div class="empty">Заявок пока нет</div>';
+}
+function setApplication(id,status){
+ const a=db.applications.find(x=>x.id===id);if(!a)return;
+ a.status=status;log("Заявка "+a.username+": "+status);save();renderApplications();
+}
+
+/* FAQ */
+
+const questions=[
+ ["Как обжаловать наказание?","Откройте раздел апелляций, укажите ник, наказание и причину несогласия."],
+ ["Сколько рассматривают апелляцию?","Обычно до 72 часов. Сложные случаи могут занять до 7 дней."],
+ ["Что делать при отказе?","Изучите причину, подготовьте новые доказательства и обратитесь к старшему администратору."],
+ ["Можно ли повторно подать заявку в команду?","Ориентировочно через 30 дней, если администрация не указала другой срок."],
+ ["Может ли модератор злоупотреблять правами?","Нет. Такие действия должны проверяться руководством."],
+ ["Кто может изменить правила?","Владелец проекта или уполномоченная администрация."],
+ ["Работает ли сайт без интернета?","После загрузки страницы основные функции и локальное хранение работают в браузере."],
+ ["Выдаёт ли сайт настоящий мут в Telegram?","Нет. Для реального ограничения сообщений нужен подключённый Telegram-бот и сервер."]
+];
+document.getElementById("faqList").innerHTML=questions.map(q=>`
+ <div class="item"><strong>${escapeHTML(q[0])}</strong><p>${escapeHTML(q[1])}</p></div>`).join("");
+
+/* ЖУРНАЛ */
+
+function renderLogs(){
+ document.getElementById("logsList").innerHTML=db.logs.map(l=>`
+ <div class="item"><strong>${escapeHTML(l.action)}</strong><p>${escapeHTML(l.date)}</p></div>
+ `).join("")||'<div class="empty">Записей пока нет</div>';
+ document.getElementById("recentLogs").innerHTML=db.logs.slice(0,5).map(l=>
+ `<div class="item"><strong>${escapeHTML(l.action)}</strong><p>${escapeHTML(l.date)}</p></div>`
+ ).join("")||'<div class="empty">Действий пока нет</div>';
+}
+
+/* СТАТИСТИКА */
+
+function updateStats(){
+ const m=db.members.length,p=db.punishments.length;
+ const a=db.appeals.length,app=db.applications.length;
+ const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
+ set("statMembers",m);set("statPunishments",p);
+ set("statAppeals",a);set("statApplications",app);
+ set("dMembers",m);set("dPunishments",p);
+ set("dAppeals",db.appeals.filter(x=>x.status==="Новая"||x.status==="На рассмотрении").length);
+ set("dApplications",db.applications.filter(x=>x.status==="Новая").length);
+}
+
+/* ЭКСПОРТ / ИМПОРТ */
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="tg-community-backup.json";a.click();
+ URL.revokeObjectURL(url);
+ toast("Резервная копия скачана");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!data.members||!data.rules)throw new Error("Неверный формат");
+   if(!confirm("Заменить текущие данные импортированными?"))return;
+   db={...structuredClone(defaults),...data};
+   save();renderAll();toast("Импорт выполнен");
+  }catch(e){alert("Не удалось прочитать файл резервной копии")}
+ };
+ reader.readAsText(file);
+}
+function resetData(){
+ if(!confirm("ВНИМАНИЕ! Удалить все данные системы?"))return;
+ if(!confirm("Подтвердите окончательное удаление."))return;
+ db=structuredClone(defaults);save();renderAll();toast("Данные сброшены");
+}
+function saveSettings(){
+ const name=document.getElementById("communityName").value.trim();
+ if(name){document.title=name+" PRO";log("Изменено название сообщества");toast("Настройки сохранены")}
+}
+
+/* ОБНОВЛЕНИЕ */
+
+function renderAll(){
+ renderMembers();renderStaff();renderRules();
+ renderPunishments();renderAppeals();renderApplications();
+ renderLogs();updateStats();
+}
+document.getElementById("clock").textContent=new Date().toLocaleDateString("ru-RU");
+renderAll();
+
+</script>
+</body>
+</html>
